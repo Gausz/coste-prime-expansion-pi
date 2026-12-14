@@ -13,7 +13,7 @@ The **Costé prime expansion** of x₀ is the sequence a(0), a(1), … with a(n)
 - [A079367](https://oeis.org/A079367): records in A079366 (8 terms known, up to 58889).
 - [A079368](https://oeis.org/A079368): where those records occur (13 terms known, up to 64383, by Lambert Klasen, 2006).
 
-This repository extends the expansion to **27,912,681 certified terms** and gives all records in that range.
+This repository extends the expansion to **279,055,748 certified terms** and gives all records in that range.
 
 ## Records
 
@@ -42,8 +42,9 @@ Positions are 1-indexed, as in A079368 (A079366 itself has offset 0, so position
 | 19 | **1230816** | **101806811** | new |
 | 20 | **3245881** | **549826301** | new |
 | 21 | **14584950** | **7807846957** | new |
+| 22 | **102799802** | **12895529431** | new |
 
-No further record occurs up to position **27,912,681** (all positions up to there are certified).
+No further record occurs up to position **279,055,748** (all positions up to there are certified).
 
 ## How the terms were verified
 
@@ -68,6 +69,11 @@ No further record occurs up to position **27,912,681** (all positions up to ther
    - At 100,000,000 bits (M = 65536) it certifies **27,912,681 terms** in 11.5 minutes (`data/certificate_rapido_100M.log`).
    - An independent run at 60,000,000 bits with M = 30000 gives an identical prefix of 16,742,381 terms and the same records (`data/certificate_rapido_60M_M30000.log`).
 
+5. **Recursive certified algorithm** (`src/turbo.c`, quasi-linear, O(M(B) log B)). It applies the block idea of (4) recursively: a level with S bits solves the interval truncated to its top S/2 bits, then applies the composed map to the full interval. Each emitted term is certified as in (3).
+   - At 10,000,000 and 100,000,000 bits its output is **identical** to `rapido.c`.
+   - At **1,000,000,000 bits** it certifies **279,055,748 terms** in 20 minutes (`data/certificate_turbo_1G.log`).
+   - An independent run at 500,000,000 bits gives the same records up to its own end, 139,541,092 terms (`data/certificate_turbo_500M.log`).
+
 ## Reproduce
 
 ```bash
@@ -79,11 +85,13 @@ gcc -O2 certificar.c -o certificar -lmpfr -lgmp
 ./certificar 10000000 a_terminos.txt   # rigorous certificate (~1 h on a laptop)
 gcc -O2 rapido.c -o rapido -lmpfr -lgmp
 ./rapido 100000000 r100        # fast certified computation: 27,912,681 terms (~12 min)
+gcc -O2 turbo.c -o turbo -lmpfr -lgmp
+./turbo 1000000000 t1G -n      # recursive certified computation: 279,055,748 terms (~20 min, ~2.2 GB RAM)
 ```
 
 ## Files
 
-- `data/records.txt`: position and value of each record (up to position 27,912,681).
+- `data/records.txt`: position and value of each record (up to position 279,055,748).
 - `data/certificate_*.log`: outputs of the certified runs.
 - `data/b079366.txt`: A079366 for n = 0..9999, in OEIS b-file format.
 - `data/A079366_terms_0_to_2437294.txt.gz`: all 2,437,295 terms (`n a(n)`).
