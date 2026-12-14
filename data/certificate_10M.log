@@ -1,0 +1,20 @@
+record certificado: posicion 1 valor 11
+record certificado: posicion 9 valor 17
+record certificado: posicion 19 valor 23
+record certificado: posicion 22 valor 97
+record certificado: posicion 25 valor 107
+record certificado: posicion 26 valor 127
+record certificado: posicion 29 valor 409
+record certificado: posicion 66 valor 58889
+record certificado: posicion 6487 valor 271357
+record certificado: posicion 6677 valor 294179
+record certificado: posicion 6678 valor 334379
+record certificado: posicion 55987 valor 398569
+record certificado: posicion 64383 valor 817123
+record certificado: posicion 127070 valor 900539
+record certificado: posicion 134396 valor 1508449
+record certificado: posicion 291991 valor 9729017
+record certificado: posicion 559868 valor 32409547
+record certificado: posicion 559869 valor 37257169
+record certificado: posicion 1230816 valor 101806811
+CERTIFICADOS: los primeros 2437295 terminos del archivo son correctos (demostrado con intervalos).

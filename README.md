@@ -56,7 +56,7 @@ No further record occurs up to position 2,437,295.
    - A term is accepted only if the smallest prime > 1/x is the **same for the whole interval**; the program stops at the first term the interval cannot determine.
    - Primality of every term, and the absence of any prime skipped between ⌊1/x⌋ and the term, are checked by deterministic trial division.
 
-   Result: the first **731,796 terms** (all records up to position 559,869) are certified at 3,300,000 bits. The certificate for all 2,437,295 terms at 10,000,000 bits is running; this section will be updated with its output.
+   Result (run at 10,000,000 bits, 14 Dec 2026): **all 2,437,295 terms are certified**, including every record in the table, the last one being 101806811 at position 1,230,816. The full output is in `data/certificate_10M.log`.
 
 ## Reproduce
 
@@ -66,7 +66,7 @@ cd src
 bash lanzar.sh 10000000        # two runs: 10,000,000 and 10,500,000 bits (~1h45 each on a laptop)
 bash comprobar.sh              # cross-check: prefix agreement + record list
 gcc -O2 certificar.c -o certificar -lmpfr -lgmp
-./certificar 10000000 a_terminos.txt | tail -3   # rigorous certificate
+./certificar 10000000 a_terminos.txt   # rigorous certificate (~1 h on a laptop)
 ```
 
 ## Files
