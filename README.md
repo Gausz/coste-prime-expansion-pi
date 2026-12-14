@@ -13,7 +13,7 @@ The **Costé prime expansion** of x₀ is the sequence a(0), a(1), … with a(n)
 - [A079367](https://oeis.org/A079367): records in A079366 (8 terms known, up to 58889).
 - [A079368](https://oeis.org/A079368): where those records occur (13 terms known, up to 64383, by Lambert Klasen, 2006).
 
-This repository extends the expansion to **2,437,295 terms** and gives all records in that range.
+This repository extends the expansion to **27,912,681 certified terms** and gives all records in that range.
 
 ## Records
 
@@ -40,8 +40,10 @@ Positions are 1-indexed, as in A079368 (A079366 itself has offset 0, so position
 | 17 | **559868** | **32409547** | new |
 | 18 | **559869** | **37257169** | new |
 | 19 | **1230816** | **101806811** | new |
+| 20 | **3245881** | **549826301** | new |
+| 21 | **14584950** | **7807846957** | new |
 
-No further record occurs up to position 2,437,295.
+No further record occurs up to position **27,912,681** (all positions up to there are certified).
 
 ## How the terms were verified
 
@@ -58,6 +60,14 @@ No further record occurs up to position 2,437,295.
 
    Result (run at 10,000,000 bits, 14 Dec 2026): **all 2,437,295 terms are certified**, including every record in the table, the last one being 101806811 at position 1,230,816. The full output is in `data/certificate_10M.log`.
 
+4. **Fast certified algorithm** (`src/rapido.c`). It uses the same rigorous interval [lo, hi], but works in blocks.
+   - The top ~M bits of the interval determine a block of terms by exact interval arithmetic.
+   - The composed map x ↦ A·x − C (A = product of the block's primes) is then applied to the full-precision endpoints with GMP's fast multiplication.
+   - Every emitted term is valid for the whole interval, so it is certified, exactly as in (3).
+   - At 10,000,000 bits it reproduces the 2,437,295 terms above in 19 s.
+   - At 100,000,000 bits (M = 65536) it certifies **27,912,681 terms** in 11.5 minutes (`data/certificate_rapido_100M.log`).
+   - An independent run at 60,000,000 bits with M = 30000 gives an identical prefix of 16,742,381 terms and the same records (`data/certificate_rapido_60M_M30000.log`).
+
 ## Reproduce
 
 ```bash
@@ -67,11 +77,14 @@ bash lanzar.sh 10000000        # two runs: 10,000,000 and 10,500,000 bits (~1h45
 bash comprobar.sh              # cross-check: prefix agreement + record list
 gcc -O2 certificar.c -o certificar -lmpfr -lgmp
 ./certificar 10000000 a_terminos.txt   # rigorous certificate (~1 h on a laptop)
+gcc -O2 rapido.c -o rapido -lmpfr -lgmp
+./rapido 100000000 r100        # fast certified computation: 27,912,681 terms (~12 min)
 ```
 
 ## Files
 
-- `data/records.txt`: position and value of each record.
+- `data/records.txt`: position and value of each record (up to position 27,912,681).
+- `data/certificate_*.log`: outputs of the certified runs.
 - `data/b079366.txt`: A079366 for n = 0..9999, in OEIS b-file format.
 - `data/A079366_terms_0_to_2437294.txt.gz`: all 2,437,295 terms (`n a(n)`).
 - `src/`: the code described above.
