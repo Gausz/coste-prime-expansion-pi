@@ -75,6 +75,7 @@ No further record occurs up to position **781,270,828** (all positions up to the
    - At **1,000,000,000 bits** it certifies **279,055,748 terms** in 20 minutes (`data/certificate_turbo_1G.log`).
    - An independent run at 500,000,000 bits gives the same records up to its own end, 139,541,092 terms (`data/certificate_turbo_500M.log`).
    - At **1,200,000,000 bits** it certifies **334,859,959 terms** in 27 minutes (`data/certificate_turbo_1200M.log`), with the same 22 records.
+   - On a different machine (the author's laptop, WSL Ubuntu), a run at 1,050,000,000 bits certifies 293,012,177 terms with the same 22 records (`data/certificate_turbo_1050M_laptop.log`).
    - At **2,800,000,000 bits** it certifies **781,270,828 terms** in 76 minutes (`data/certificate_turbo_2800M.log`) and finds record 23.
    - Caveat found on the way: above about 2^30 bits, `mpfr_get_z` silently returned a truncated integer for π. `turbo.c` now extracts the bounds in chunks of 2^28 bits using exact operations only, and refuses to run if the bounds do not have the expected size.
 
