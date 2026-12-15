@@ -78,11 +78,27 @@ int main(int argc,char**argv){
   sprintf(fn,"%s_records.txt",argv[2]); fr=fopen(fn,"w");
   t0=time(NULL);
   mpz_t lo,hi,A,C; mpz_inits(lo,hi,A,C,NULL);
+  char pf[600]; sprintf(pf,"pi_%ld.bin",B); FILE*pif=fopen(pf,"rb");
+  if(pif){ mpz_inp_raw(lo,pif); mpz_inp_raw(hi,pif); fclose(pif); fprintf(stderr,"cotas de pi leidas de %s\n",pf); } else
   { mpfr_t p; mpfr_init2(p,B+64);
-    mpfr_const_pi(p,MPFR_RNDD); mpfr_sub_ui(p,p,3,MPFR_RNDD); mpfr_mul_2si(p,p,B,MPFR_RNDD); mpfr_get_z(lo,p,MPFR_RNDD);
-    mpfr_const_pi(p,MPFR_RNDU); mpfr_sub_ui(p,p,3,MPFR_RNDU); mpfr_mul_2si(p,p,B,MPFR_RNDU); mpfr_get_z(hi,p,MPFR_RNDU);
-    mpfr_clear(p); }
-  fprintf(stderr,"[%lds] pi listo\n",(long)(time(NULL)-t0));
+    // Extraccion POR TROZOS: mpfr_get_z falla en silencio por encima de ~2^30 bits.
+    // lo = floor(pd*2^B), hi = floor(pu*2^B)+1, con pd <= pi-3 <= pu (redondeo dirigido de MPFR).
+    for(int lado=0; lado<2; lado++){
+      mpz_ptr dst = lado? hi : lo; mpfr_rnd_t rd = lado? MPFR_RNDU : MPFR_RNDD;
+      mpfr_const_pi(p,rd); mpfr_sub_ui(p,p,3,rd);
+      mpz_t d; mpz_init(d); mpz_set_ui(dst,0); long r=B;
+      while(r>0){ long c = r < (1L<<28) ? r : (1L<<28);
+        mpfr_mul_2ui(p,p,c,MPFR_RNDN);            // exacto (potencia de 2)
+        mpfr_get_z(d,p,MPFR_RNDD);                 // parte entera: < 2^c
+        if(mpfr_sub_z(p,p,d,MPFR_RNDN)!=0){ fprintf(stderr,"ERROR resta inexacta\n"); exit(6);}  // exacto
+        mpz_mul_2exp(dst,dst,c); mpz_add(dst,dst,d); r-=c; }
+      if(lado) mpz_add_ui(hi,hi,1);
+      mpz_clear(d);
+    }
+    mpfr_clear(p); mpfr_free_cache();
+    pif=fopen(pf,"wb"); if(pif){ mpz_out_raw(pif,lo); mpz_out_raw(pif,hi); fclose(pif);} }
+  if((long)mpz_sizeinbase(lo,2) < B-8 || mpz_cmp(lo,hi)>=0){ fprintf(stderr,"ERROR: cotas de pi incorrectas (%zu bits); B demasiado grande para MPFR/GMP (usa B < 2^31)\n",mpz_sizeinbase(lo,2)); return 5; }
+  fprintf(stderr,"[%lds] pi listo (%zu bits)\n",(long)(time(NULL)-t0),mpz_sizeinbase(lo,2));
   nivel(lo,hi,B,A,C,1);
   printf("FIN: %lld terminos CERTIFICADOS en %lds\n",n,(long)(time(NULL)-t0));
   if(guardar) fclose(ft); fclose(fr); return 0;

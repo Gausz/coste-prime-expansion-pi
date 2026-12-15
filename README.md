@@ -13,7 +13,7 @@ The **Costé prime expansion** of x₀ is the sequence a(0), a(1), … with a(n)
 - [A079367](https://oeis.org/A079367): records in A079366 (8 terms known, up to 58889).
 - [A079368](https://oeis.org/A079368): where those records occur (13 terms known, up to 64383, by Lambert Klasen, 2006).
 
-This repository extends the expansion to **279,055,748 certified terms** and gives all records in that range.
+This repository extends the expansion to **334,859,959 certified terms** and gives all records in that range.
 
 ## Records
 
@@ -44,7 +44,7 @@ Positions are 1-indexed, as in A079368 (A079366 itself has offset 0, so position
 | 21 | **14584950** | **7807846957** | new |
 | 22 | **102799802** | **12895529431** | new |
 
-No further record occurs up to position **279,055,748** (all positions up to there are certified).
+No further record occurs up to position **334,859,959** (all positions up to there are certified).
 
 ## How the terms were verified
 
@@ -73,6 +73,8 @@ No further record occurs up to position **279,055,748** (all positions up to the
    - At 10,000,000 and 100,000,000 bits its output is **identical** to `rapido.c`.
    - At **1,000,000,000 bits** it certifies **279,055,748 terms** in 20 minutes (`data/certificate_turbo_1G.log`).
    - An independent run at 500,000,000 bits gives the same records up to its own end, 139,541,092 terms (`data/certificate_turbo_500M.log`).
+   - At **1,200,000,000 bits** it certifies **334,859,959 terms** in 27 minutes (`data/certificate_turbo_1200M.log`), with the same 22 records.
+   - Caveat found on the way: above about 2^30 bits, `mpfr_get_z` silently returned a truncated integer for π. `turbo.c` now extracts the bounds in chunks of 2^28 bits using exact operations only, and refuses to run if the bounds do not have the expected size.
 
 ## Reproduce
 
@@ -91,7 +93,7 @@ gcc -O2 turbo.c -o turbo -lmpfr -lgmp
 
 ## Files
 
-- `data/records.txt`: position and value of each record (up to position 279,055,748).
+- `data/records.txt`: position and value of each record (up to position 334,859,959).
 - `data/certificate_*.log`: outputs of the certified runs.
 - `data/b079366.txt`: A079366 for n = 0..9999, in OEIS b-file format.
 - `data/A079366_terms_0_to_2437294.txt.gz`: all 2,437,295 terms (`n a(n)`).
