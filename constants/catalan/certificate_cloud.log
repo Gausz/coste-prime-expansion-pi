@@ -1,0 +1,27 @@
+[585s] pi listo (90000000 bits)
+[585s] record certificado en posicion 1: 2
+[585s] record certificado en posicion 4: 5
+[585s] record certificado en posicion 8: 7
+[585s] record certificado en posicion 9: 11
+[585s] record certificado en posicion 13: 23
+[585s] record certificado en posicion 25: 43
+[585s] record certificado en posicion 83: 157
+[585s] record certificado en posicion 85: 1361
+[585s] record certificado en posicion 228: 3967
+[585s] record certificado en posicion 646: 25903
+[585s] record certificado en posicion 648: 29483
+[585s] record certificado en posicion 1152: 40009
+[585s] record certificado en posicion 1222: 203761
+[585s] record certificado en posicion 11316: 3804211
+[585s] record certificado en posicion 122674: 10189259
+[585s] record certificado en posicion 741835: 17318879
+[586s] record certificado en posicion 830766: 68839061
+[588s] record certificado en posicion 3616544: 361555613
+[589s] 5000000 terminos
+[594s] 10000000 terminos
+[599s] record certificado en posicion 14103005: 1293885863
+[600s] 15000000 terminos
+[604s] 20000000 terminos
+[607s] record certificado en posicion 22345574: 2085711863
+[609s] 25000000 terminos
+FIN: 25112433 terminos CERTIFICADOS en 611s

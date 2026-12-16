@@ -1,9 +1,49 @@
-# Costé prime expansion of π − 3: new records (OEIS A079366 / A079367 / A079368)
+# Costé prime expansions: new records for π and 11 other constants
+
+**Author:** Juan Oliver · December 2026 *(Code written with assistance from Claude, Anthropic.)*
+
+The Costé prime expansion of x in (0, 1] is the Engel-type expansion whose terms must be primes: a(n) = smallest prime > 1/x(n), x(n+1) = a(n)·x(n) − 1. The OEIS has this expansion, its records and their positions for π − 3 and 11 other constants, most with the keyword "more" and unchanged for years. This repository extends all of them with **certified** terms.
+
+## Summary
+
+| Constant | Expansion (OEIS) | Records / positions (OEIS) | Certified terms | Records in OEIS | Records found | Data |
+|---|---|---|---:|---:|---:|---|
+| π − 3 | [A079366](https://oeis.org/A079366) | [A079367](https://oeis.org/A079367) / [A079368](https://oeis.org/A079368) | 781,270,828 | 13 | **23** | this page, below |
+| e − 2 | [A079369](https://oeis.org/A079369) | [A079370](https://oeis.org/A079370) / [A079371](https://oeis.org/A079371) | 83,714,178 | 14 | **21** | [`constants/e2/`](constants/e2/) |
+| √2 − 1 | [A079372](https://oeis.org/A079372) | [A079373](https://oeis.org/A079373) / [A079374](https://oeis.org/A079374) | 83,700,220 | 18 | **29** | [`constants/sqrt2/`](constants/sqrt2/) |
+| π² − 9 | [A079375](https://oeis.org/A079375) | [A079376](https://oeis.org/A079376) / [A079377](https://oeis.org/A079377) | 83,703,977 | 10 | **19** | [`constants/pi2/`](constants/pi2/) |
+| (√5 − 1)/2 | [A079378](https://oeis.org/A079378) | [A079379](https://oeis.org/A079379) / [A079380](https://oeis.org/A079380) | 83,697,576 | 10 | **23** | [`constants/phi/`](constants/phi/) |
+| Euler γ | [A079381](https://oeis.org/A079381) | [A079382](https://oeis.org/A079382) / [A079383](https://oeis.org/A079383) | 27,904,001 | 10 | **21** | [`constants/gamma/`](constants/gamma/) |
+| ∛2 − 1 | [A079384](https://oeis.org/A079384) | [A079385](https://oeis.org/A079385) / [A079386](https://oeis.org/A079386) | 83,709,189 | 10 | **22** | [`constants/cbrt2/`](constants/cbrt2/) |
+| √3 − 1 | [A079387](https://oeis.org/A079387) | [A079388](https://oeis.org/A079388) / [A079389](https://oeis.org/A079389) | 83,707,865 | 16 | **25** | [`constants/sqrt3/`](constants/sqrt3/) |
+| Catalan G | [A080348](https://oeis.org/A080348) | not in OEIS yet | 27,901,370 | — | **20** | [`constants/catalan/`](constants/catalan/) |
+| π − e | [A080349](https://oeis.org/A080349) | not in OEIS yet | 83,675,914 | — | **21** | [`constants/pie/`](constants/pie/) |
+| 1/π | [A080350](https://oeis.org/A080350) | not in OEIS yet | 83,702,272 | — | **17** | [`constants/invpi/`](constants/invpi/) |
+| 1/e | [A080351](https://oeis.org/A080351) | not in OEIS yet | 83,713,202 | — | **16** | [`constants/inve/`](constants/inve/) |
+
+Positions are 1-indexed, as in the existing OEIS position sequences.
+
+For each constant, `constants/<name>/` contains:
+
+- `records.txt`: position and value of every record.
+- `b<A-number>.txt`: the first 10,000 terms in OEIS b-file format.
+- `certificate_laptop.log` and `certificate_cloud.log`: outputs of two independent certified runs.
+
+**Verification for the 11 constants.**
+
+- **Two independent runs.** Each constant was computed with `src/costeK.c` (the recursive certified algorithm of `turbo.c`, below) on the author's laptop: 300,000,000 bits for most constants, and 100,000,000 bits for Catalan and γ. It was computed again on a cloud machine at a different precision: 280,000,000 bits, and 90,000,000 bits for Catalan and γ. The records agree in the common range.
+- **Rigorous bounds.** Lower and upper bounds for each constant come from MPFR with directed rounding at every step. Every emitted term is certified by exact interval arithmetic.
+- **Agreement with OEIS.** All initial terms in the OEIS DATA fields agree. So do all 2,000 terms of the existing b-files, and every record value and position already in the OEIS.
+- **Prior work checked (16 Dec 2026).** OEIS revision histories show no pending edits. A GitHub code, issue and PR search and an arXiv search found no prior extension.
+
+---
+
+## π − 3 (A079366 / A079367 / A079368)
 
 **Author:** Juan Oliver · December 2026
 *(Code written with assistance from Claude, Anthropic.)*
 
-## What this is
+### What this is
 
 For x in (0, 1], let P(x) be the smallest prime **greater than** 1/x and set Φ(x) = P(x)·x − 1.
 The **Costé prime expansion** of x₀ is the sequence a(0), a(1), … with a(n) = P(xₙ), x₍ₙ₊₁₎ = Φ(xₙ)
@@ -15,7 +55,7 @@ The **Costé prime expansion** of x₀ is the sequence a(0), a(1), … with a(n)
 
 This repository extends the expansion to **781,270,828 certified terms** and gives all records in that range.
 
-## Records
+### Records
 
 Positions are 1-indexed, as in A079368 (A079366 itself has offset 0, so position k is a(k−1)).
 
@@ -47,7 +87,7 @@ Positions are 1-indexed, as in A079368 (A079366 itself has offset 0, so position
 
 No further record occurs up to position **781,270,828** (all positions up to there are certified).
 
-## How the terms were verified
+### How the terms were verified
 
 1. **Two independent implementations agree.**
    - Python with gmpy2 fixed-point integers and π from mpmath (3,000,000 bits): first 731,796 terms.
@@ -80,7 +120,7 @@ No further record occurs up to position **781,270,828** (all positions up to the
    - An independent run at 2,750,000,000 bits certifies 767,319,422 terms and confirms record 23 (`data/certificate_turbo_2750M.log`).
    - Caveat found on the way: above about 2^30 bits, `mpfr_get_z` silently returned a truncated integer for π. `turbo.c` now extracts the bounds in chunks of 2^28 bits using exact operations only, and refuses to run if the bounds do not have the expected size.
 
-## Reproduce
+### Reproduce
 
 ```bash
 sudo apt install -y libmpfr-dev libgmp-dev
@@ -95,7 +135,7 @@ gcc -O2 turbo.c -o turbo -lmpfr -lgmp
 ./turbo 1000000000 t1G -n      # recursive certified computation: 279,055,748 terms (~20 min, ~2.2 GB RAM)
 ```
 
-## Files
+### Files
 
 - `data/records.txt`: position and value of each record (up to position 781,270,828).
 - `data/certificate_*.log`: outputs of the certified runs.
@@ -103,7 +143,7 @@ gcc -O2 turbo.c -o turbo -lmpfr -lgmp
 - `data/A079366_terms_0_to_2437294.txt.gz`: all 2,437,295 terms (`n a(n)`).
 - `src/`: the code described above.
 
-## Prior work checked (14 Dec 2026)
+### Prior work checked (14 Dec 2026)
 
 - OEIS revision histories of A079366–A079368: last changes are from 2020–2021, with no pending edits.
 - GitHub code, issue and PR search: only the jOEIS implementations and mirrors of OEIS data.
